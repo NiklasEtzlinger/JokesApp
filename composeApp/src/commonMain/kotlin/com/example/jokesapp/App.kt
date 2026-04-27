@@ -1,5 +1,6 @@
 package com.example.jokesapp
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,75 +70,113 @@ fun App() {
         )
     }
 
+    var showOnboarding by remember { mutableStateOf(!isOnboardingCompleted()) }
+
+    MaterialTheme(colorScheme = colorScheme) {
+        Crossfade(
+            targetState = showOnboarding,
+            label = "onboarding-gate",
+            modifier = Modifier
+                .fillMaxSize()
+                .background(theme.surface),
+        ) { onboarding ->
+            if (onboarding) {
+                Onboarding(
+                    theme = theme,
+                    accent = accent,
+                    onComplete = {
+                        setOnboardingCompleted(true)
+                        showOnboarding = false
+                    },
+                )
+            } else {
+                MainContent(
+                    theme = theme,
+                    accent = accent,
+                    dark = dark,
+                    themeMode = themeMode,
+                    onThemeChange = { themeMode = it },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainContent(
+    theme: JokeTheme,
+    accent: Color,
+    dark: Boolean,
+    themeMode: ThemeMode,
+    onThemeChange: (ThemeMode) -> Unit,
+) {
     var settingsOpen by remember { mutableStateOf(false) }
     var categoriesOpen by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf<CategoryFilter>(CategoryFilter.All) }
     val deckController = remember { DeckController() }
     val filteredJokes = remember(filter) { Jokes.filteredBy(filter) }
 
-    MaterialTheme(colorScheme = colorScheme) {
-        Box(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(theme.surface),
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(theme.surface),
+                .safeContentPadding(),
         ) {
-            Column(
+            TopBar(
+                theme = theme,
+                accent = accent,
+                onSettings = { settingsOpen = true },
+                onCategories = { categoriesOpen = true },
+            )
+
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .safeContentPadding(),
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp),
             ) {
-                TopBar(
-                    theme = theme,
-                    accent = accent,
-                    onSettings = { settingsOpen = true },
-                    onCategories = { categoriesOpen = true },
-                )
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .padding(start = 20.dp, end = 20.dp, top = 16.dp),
-                ) {
-                    key(filter) {
-                        SwipeDeck(
-                            jokes = filteredJokes,
-                            dark = dark,
-                            density = CardDensity.Regular,
-                            cornerRadiusDp = 28,
-                            controller = deckController,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
+                key(filter) {
+                    SwipeDeck(
+                        jokes = filteredJokes,
+                        dark = dark,
+                        density = CardDensity.Regular,
+                        cornerRadiusDp = 28,
+                        controller = deckController,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
-
-                ActionBar(theme = theme, controller = deckController)
-
-                Spacer(Modifier.height(28.dp))
             }
 
-            SettingsSheet(
-                open = settingsOpen,
-                onClose = { settingsOpen = false },
-                theme = theme,
-                themeMode = themeMode,
-                onThemeChange = { themeMode = it },
-                accent = accent,
-            )
+            ActionBar(theme = theme, controller = deckController)
 
-            CategoriesSheet(
-                open = categoriesOpen,
-                onClose = { categoriesOpen = false },
-                theme = theme,
-                accent = accent,
-                selected = filter,
-                onSelect = {
-                    filter = it
-                    categoriesOpen = false
-                },
-                allJokes = Jokes,
-            )
+            Spacer(Modifier.height(28.dp))
         }
+
+        SettingsSheet(
+            open = settingsOpen,
+            onClose = { settingsOpen = false },
+            theme = theme,
+            themeMode = themeMode,
+            onThemeChange = onThemeChange,
+            accent = accent,
+        )
+
+        CategoriesSheet(
+            open = categoriesOpen,
+            onClose = { categoriesOpen = false },
+            theme = theme,
+            accent = accent,
+            selected = filter,
+            onSelect = {
+                filter = it
+                categoriesOpen = false
+            },
+            allJokes = Jokes,
+        )
     }
 }
 
@@ -162,38 +201,13 @@ private fun TopBar(
             onClick = onSettings,
         )
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(26.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(accent, accent.copy(alpha = 0.66f)),
-                            start = Offset.Zero,
-                            end = Offset.Infinite,
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "J",
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Text(
-                text = "Jokes",
-                color = theme.onSurface,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = (-0.3).sp,
-            )
-        }
+        Text(
+            text = "Funtastic",
+            color = theme.onSurface,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (-0.3).sp,
+        )
 
         TopBarIconButton(
             theme = theme,
