@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -685,7 +686,7 @@ private fun ReadyScreen(
 ) {
     var progress by remember { mutableStateOf(0f) }
     var done by remember { mutableStateOf(false) }
-    val durationMs = 3000L
+    val durationMs = 5000L
 
     LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
@@ -795,6 +796,7 @@ private fun ReadyScreen(
 
             Text(
                 text = if (done) "Ready to start laughing?" else "Loading jokes",
+                textAlign = TextAlign.Center,
                 color = theme.onSurface,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Medium,
@@ -810,6 +812,7 @@ private fun ReadyScreen(
                 } else {
                     messages[msgIdx.coerceIn(0, messages.size - 1)]
                 },
+                textAlign = TextAlign.Center,
                 color = theme.onSurfaceVariant,
                 fontSize = 15.sp,
                 lineHeight = 21.sp,

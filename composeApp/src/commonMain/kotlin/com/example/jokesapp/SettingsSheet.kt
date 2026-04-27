@@ -1,18 +1,21 @@
 package com.example.jokesapp
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,6 +51,9 @@ fun SettingsSheet(
     onThemeChange: (ThemeMode) -> Unit,
     accent: Color,
 ) {
+
+    var showPremiumPaywall by remember { mutableStateOf(false) }
+
     val anim by animateFloatAsState(
         targetValue = if (open) 1f else 0f,
         animationSpec = tween(durationMillis = 320, easing = SheetEasing),
@@ -119,14 +125,19 @@ fun SettingsSheet(
                 }
             }
 
-            // Profile row
+            // Premium Upgrade Button
             Row(
                 modifier = Modifier
                     .padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 8.dp)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(theme.surfaceContainerHigh)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(accent, accent.copy(alpha = 0.7f)),
+                        )
+                    )
+                    .clickable(onClick = { showPremiumPaywall = true })
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -134,38 +145,34 @@ fun SettingsSheet(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(accent, accent.copy(alpha = 0.66f)),
-                            ),
-                        ),
+                        .background(Color.White.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "A",
-                        color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        text = "✨",
+                        fontSize = 20.sp,
                     )
                 }
+
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Alex Morgan",
-                        color = theme.onSurface,
+                        text = "Get Premium",
+                        color = Color.White,
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.Bold,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "alex@example.com",
-                        color = theme.onSurfaceVariant,
+                        text = "Unlock all jokes & remove ads",
+                        color = Color.White.copy(alpha = 0.8f),
                         fontSize = 13.sp,
                     )
                 }
+
                 Icon(
                     imageVector = JokeIcons.ChevronRight,
                     contentDescription = null,
-                    tint = theme.onSurfaceVariant,
+                    tint = Color.White.copy(alpha = 0.7f),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -191,24 +198,37 @@ fun SettingsSheet(
             Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp)) {
                 SettingRow(
                     icon = JokeIcons.Person,
-                    label = "Account",
-                    sub = "Manage your profile",
+                    label = "Like the app?",
+                    sub = "Leave a review in the App Store!",
+                    theme = theme,
+                )
+                SettingRow(
+                    icon = JokeIcons.Person,
+                    label = "Language",
+                    sub = "Select your language",
                     theme = theme,
                 )
                 SettingRow(
                     icon = JokeIcons.Palette,
-                    label = "Personalization",
-                    sub = "Accent color, density",
+                    label = "Problems or Issues?",
+                    sub = "Help & Support",
                     theme = theme,
                 )
                 SettingRow(
                     icon = JokeIcons.Info,
-                    label = "About",
-                    sub = "Version 1.0.4",
+                    label = "Legal",
+                    sub = "Privacy Policy | Terms & Conditions",
                     theme = theme,
                 )
             }
         }
+
+        PremiumPaywallSheet(
+            show = showPremiumPaywall,
+            onClose = { showPremiumPaywall = false },
+            theme = theme,
+            accent = accent,
+        )
     }
 }
 
@@ -219,37 +239,59 @@ private fun ThemeSegmented(
     theme: JokeTheme,
     accent: Color,
 ) {
-    Row(
+    val modes = ThemeMode.values()
+    val selectedIndex = modes.indexOf(current).coerceAtLeast(0)
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(999.dp))
             .background(theme.surfaceContainerHigh)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(4.dp)
     ) {
-        ThemeMode.values().forEach { mode ->
-            val active = current == mode
-            val bgColor by animateColor(if (active) accent else Color.Transparent)
-            val fgColor by animateColor(if (active) Color.White else theme.onSurface)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(bgColor)
-                    .clickable(onClick = { onChange(mode) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = when (mode) {
-                        ThemeMode.Light -> "Light"
-                        ThemeMode.Dark -> "Dark"
-                        ThemeMode.System -> "System"
-                    },
-                    color = fgColor,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                )
+        val segmentWidth = maxWidth / modes.size
+
+        val pillOffset by animateDpAsState(
+            targetValue = segmentWidth * selectedIndex,
+            animationSpec = tween(durationMillis = 300, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)),
+            label = "pill-offset"
+        )
+
+        Box(
+            modifier = Modifier
+                .width(segmentWidth)
+                .height(38.dp)
+                .offset(x = pillOffset)
+                .clip(RoundedCornerShape(999.dp))
+                .background(accent)
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            modes.forEach { mode ->
+                val active = current == mode
+                val fgColor by animateColor(if (active) Color.White else theme.onSurface)
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(38.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable(onClick = { onChange(mode) }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = when (mode) {
+                            ThemeMode.Light -> "Light"
+                            ThemeMode.Dark -> "Dark"
+                            ThemeMode.System -> "System"
+                        },
+                        color = fgColor,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
         }
     }
