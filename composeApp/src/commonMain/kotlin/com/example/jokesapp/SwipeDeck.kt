@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -185,14 +186,16 @@ fun SwipeDeck(
                         else Modifier,
                     ),
             ) {
-                JokeCard(
-                    joke = joke,
-                    dark = dark,
-                    density = density,
-                    cornerRadiusDp = cornerRadiusDp,
-                    isTop = isTop,
-                    revealed = revealed[joke.id] == true,
-                )
+                key(joke.id) {
+                    JokeCard(
+                        joke = joke,
+                        dark = dark,
+                        density = density,
+                        cornerRadiusDp = cornerRadiusDp,
+                        isTop = isTop,
+                        revealed = revealed[joke.id] == true,
+                    )
+                }
 
                 if (isTop) {
                     Stamp(
