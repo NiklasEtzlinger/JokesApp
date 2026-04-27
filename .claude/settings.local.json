@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(mkdir -p /tmp/jokesapp-design)",
+      "Read(//tmp/**)",
+      "Bash(curl -sL \"https://api.anthropic.com/v1/design/h/5rPIZVzcp1PmVQ__BmxLQA?open_file=Jokes+App.html\" -o design.bin)",
+      "Read(//private/tmp/jokesapp-design/**)",
+      "Bash(gunzip -c design.bin)",
+      "Bash(tar -tf design.tar)",
+      "Bash(tar -xf design.tar)"
+    ]
+  }
+}
