@@ -22,6 +22,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -69,7 +70,10 @@ fun App() {
     }
 
     var settingsOpen by remember { mutableStateOf(false) }
+    var categoriesOpen by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf<CategoryFilter>(CategoryFilter.All) }
     val deckController = remember { DeckController() }
+    val filteredJokes = remember(filter) { Jokes.filteredBy(filter) }
 
     MaterialTheme(colorScheme = colorScheme) {
         Box(
@@ -82,7 +86,12 @@ fun App() {
                     .fillMaxSize()
                     .safeContentPadding(),
             ) {
-                TopBar(theme = theme, accent = accent, onSettings = { settingsOpen = true })
+                TopBar(
+                    theme = theme,
+                    accent = accent,
+                    onSettings = { settingsOpen = true },
+                    onCategories = { categoriesOpen = true },
+                )
 
                 Box(
                     modifier = Modifier
@@ -90,14 +99,16 @@ fun App() {
                         .weight(1f)
                         .padding(start = 20.dp, end = 20.dp, top = 16.dp),
                 ) {
-                    SwipeDeck(
-                        jokes = Jokes,
-                        dark = dark,
-                        density = CardDensity.Regular,
-                        cornerRadiusDp = 28,
-                        controller = deckController,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    key(filter) {
+                        SwipeDeck(
+                            jokes = filteredJokes,
+                            dark = dark,
+                            density = CardDensity.Regular,
+                            cornerRadiusDp = 28,
+                            controller = deckController,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
 
                 ActionBar(theme = theme, controller = deckController)
@@ -113,34 +124,43 @@ fun App() {
                 onThemeChange = { themeMode = it },
                 accent = accent,
             )
+
+            CategoriesSheet(
+                open = categoriesOpen,
+                onClose = { categoriesOpen = false },
+                theme = theme,
+                accent = accent,
+                selected = filter,
+                onSelect = {
+                    filter = it
+                    categoriesOpen = false
+                },
+                allJokes = Jokes,
+            )
         }
     }
 }
 
 @Composable
-private fun TopBar(theme: JokeTheme, accent: Color, onSettings: () -> Unit) {
+private fun TopBar(
+    theme: JokeTheme,
+    accent: Color,
+    onSettings: () -> Unit,
+    onCategories: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(theme.surfaceContainer)
-                .clickable(onClick = onSettings),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = JokeIcons.Settings,
-                contentDescription = "Settings",
-                tint = theme.onSurface,
-                modifier = Modifier.size(24.dp),
-            )
-        }
+        TopBarIconButton(
+            theme = theme,
+            icon = JokeIcons.Settings,
+            description = "Settings",
+            onClick = onSettings,
+        )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -175,7 +195,36 @@ private fun TopBar(theme: JokeTheme, accent: Color, onSettings: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.size(44.dp))
+        TopBarIconButton(
+            theme = theme,
+            icon = JokeIcons.Categories,
+            description = "Categories",
+            onClick = onCategories,
+        )
+    }
+}
+
+@Composable
+private fun TopBarIconButton(
+    theme: JokeTheme,
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(theme.surfaceContainer)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = theme.onSurface,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 

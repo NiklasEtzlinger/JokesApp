@@ -31,6 +31,16 @@ val Jokes: List<Joke> = listOf(
     Joke(12, JokeCategory.Pun, "I'm friends with 25 letters of the alphabet.", "I don't know Y.", 5840),
 )
 
+sealed class CategoryFilter {
+    data object All : CategoryFilter()
+    data class One(val category: JokeCategory) : CategoryFilter()
+}
+
+fun List<Joke>.filteredBy(filter: CategoryFilter): List<Joke> = when (filter) {
+    CategoryFilter.All -> this
+    is CategoryFilter.One -> this.filter { it.category == filter.category }
+}
+
 fun formatLikes(count: Int): String = if (count >= 1000) {
     val k = count / 1000.0
     val rounded = (k * 10).toInt() / 10.0

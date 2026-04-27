@@ -59,6 +59,7 @@ fun SwipeDeck(
     controller: DeckController,
     modifier: Modifier = Modifier,
 ) {
+    if (jokes.isEmpty()) return
     var index by remember { mutableStateOf(0) }
     val revealed = remember { mutableStateMapOf<Int, Boolean>() }
     val offsetX = remember { Animatable(0f) }

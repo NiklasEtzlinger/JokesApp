@@ -128,4 +128,16 @@ object JokeIcons {
             stroke("M9 6l6 6-6 6")
         }
     }
+
+    val Categories: ImageVector by lazy {
+        materialIcon("Categories") {
+            fill("M4.25 5.61C6.27 8.2 10 13 10 13v5c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-5s3.72-4.8 5.74-7.39c.51-.66.04-1.61-.79-1.61H5.04c-.83 0-1.3.95-.79 1.61z")
+        }
+    }
+
+    val Check: ImageVector by lazy {
+        materialIcon("Check") {
+            stroke("M5 12l5 5L20 7", width = 2.4f)
+        }
+    }
 }
